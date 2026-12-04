@@ -7,16 +7,14 @@
 <title>BLACKJACK</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#063c20;color:white;font-family:Arial,sans-serif;overflow:hidden}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#063c20;color:white;font-family:Arial,sans-serif}
 .game{
- width:100vw;height:100dvh;min-height:420px;position:relative;
- background:
- radial-gradient(ellipse at 50% 50%,#267b36 0%,#155c2b 45%,#073d20 100%);
- overflow:hidden
+ width:100vw;height:100dvh;min-height:0;position:relative;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 50%,#267b36 0%,#155c2b 45%,#073d20 100%)
 }
 .game:before{
- content:"♠     ♦       ♣       ♥       ♠";
- position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+ content:"♠     ♦       ♣       ♥       ♠";position:absolute;inset:0;
+ display:flex;align-items:center;justify-content:center;
  font-size:clamp(90px,18vw,230px);letter-spacing:30px;
  color:#001e0c;opacity:.13;transform:rotate(-15deg);pointer-events:none
 }
@@ -24,91 +22,142 @@ body{margin:0;background:#063c20;color:white;font-family:Arial,sans-serif;overfl
  content:"";position:absolute;inset:0;pointer-events:none;
  background:radial-gradient(ellipse,transparent 35%,#001b0d77 100%)
 }
-.info{position:absolute;z-index:3;left:3%;top:5%;width:180px}
-.info h3{color:#ff563b;font-size:17px;margin:0 0 20px}
-.info p{font-size:13px;margin:12px 0}
-.info b{display:block;font-size:16px;margin-top:4px}
-.help{margin-top:24px;background:linear-gradient(90deg,#d51b0c,#ff5a14);border:0;border-radius:22px;padding:13px 22px;color:white;font-weight:bold;font-size:14px}
-.player{position:absolute;z-index:2;text-align:center}
+.info{position:absolute;z-index:3;left:2.5%;top:5%;width:clamp(100px,12vw,180px)}
+.info h3{color:#ff563b;font-size:clamp(12px,1.1vw,17px);margin:0 0 15px}
+.info p{font-size:clamp(10px,.9vw,13px);margin:12px 0}
+.info b{display:block;font-size:clamp(12px,1.1vw,16px);margin-top:4px}
+.help{
+ margin-top:15px;background:linear-gradient(90deg,#d51b0c,#ff5a14);
+ border:0;border-radius:22px;padding:clamp(8px,1vw,13px) clamp(10px,1.5vw,22px);
+ color:white;font-weight:bold;font-size:clamp(10px,1vw,14px)
+}
+.player{position:absolute;z-index:2;text-align:center;width:clamp(105px,19vw,300px)}
 .p1{left:25%;top:4%}
 .p2{right:25%;top:4%}
-.p3{left:5%;top:43%}
-.p4{right:5%;top:43%}
-.player-name{font-size:13px;font-weight:bold;text-align:left;margin-bottom:7px;text-shadow:0 2px 3px #000}
-.cards{display:flex;justify-content:center;align-items:center;min-height:90px}
+.p3{left:4%;top:43%}
+.p4{right:4%;top:43%}
+.player-name{font-size:clamp(10px,1vw,14px);font-weight:bold;text-align:left;margin-bottom:6px;text-shadow:0 2px 3px #000}
+.cards{display:flex;justify-content:center;align-items:center;min-height:clamp(55px,10vh,100px)}
 .card{
- position:relative;width:65px;height:91px;background:#fff;color:#111;
- border-radius:4px;border:1px solid #ddd;box-shadow:0 3px 8px #0006;
- margin-left:-18px;padding:5px;text-align:left;flex-shrink:0;
- font-size:19px;font-weight:bold
+ position:relative;width:clamp(38px,5vw,65px);height:clamp(55px,10vh,91px);
+ background:#fff;color:#111;border-radius:4px;border:1px solid #ddd;
+ box-shadow:0 3px 8px #0006;margin-left:clamp(-18px,-1.3vw,-8px);
+ padding:5px;text-align:left;flex-shrink:0;
+ font-size:clamp(13px,1.4vw,19px);font-weight:bold
 }
 .card:first-child{margin-left:0}
 .card.red{color:#c92121}
-.card .symbol{position:absolute;right:6px;bottom:5px;font-size:25px}
+.card .symbol{position:absolute;right:5px;bottom:4px;font-size:clamp(17px,2vw,25px)}
 .card.back{
  background:repeating-linear-gradient(45deg,#f5f0e5 0,#f5f0e5 5px,#b8c2b7 5px,#b8c2b7 8px);
  display:grid;place-items:center;color:#a52a1c;font-size:28px
 }
-.points{font-size:12px;font-weight:bold;margin-top:5px}
-.result{display:inline-block;margin-top:8px;padding:6px 19px;border-radius:20px;background:#c9ff00;color:#111;font-weight:900;font-size:12px}
+.points{font-size:clamp(10px,1vw,13px);font-weight:bold;margin-top:5px}
+.result{display:inline-block;margin-top:7px;padding:5px 15px;border-radius:20px;background:#c9ff00;color:#111;font-weight:900;font-size:clamp(9px,.9vw,12px)}
 .result.lose{background:#e21c13;color:white}
 .result.draw{background:#222;color:white}
+
+/* Дилер */
+.dealer{
+ position:absolute;z-index:2;left:50%;top:20%;
+ transform:translateX(-50%);text-align:center;width:35%
+}
+.dealer-title{font-size:clamp(11px,1vw,14px);font-weight:bold;letter-spacing:2px;margin-bottom:5px}
+.dealer .cards{min-height:clamp(55px,9vh,85px)}
+.dealer .card{width:clamp(38px,4.5vw,60px);height:clamp(55px,9vh,85px)}
+.dealer-points{font-size:clamp(10px,1vw,13px);font-weight:bold;margin-top:4px}
+
 .center{
- position:absolute;z-index:2;left:50%;top:48%;
+ position:absolute;z-index:2;left:50%;top:61%;
  transform:translate(-50%,-50%);text-align:center;width:40%
 }
-.center .cards{min-height:130px}
-.center .card{width:90px;height:128px;font-size:26px;margin-left:-25px;padding:8px}
-.center .card .symbol{font-size:42px}
+.center .cards{min-height:clamp(80px,15vh,140px)}
+.center .card{
+ width:clamp(55px,7vw,90px);height:clamp(80px,15vh,128px);
+ font-size:clamp(18px,2vw,26px);
+ margin-left:clamp(-25px,-1.8vw,-12px);padding:8px
+}
+.center .card .symbol{font-size:clamp(26px,3vw,42px)}
 .center .card:first-child{margin-left:0}
-.center-points{font-size:17px;font-weight:bold;margin-top:12px}
-.center-status{font-size:13px;color:#e5e7c7;margin-top:10px;min-height:18px}
+.center-points{font-size:clamp(13px,1.4vw,17px);font-weight:bold;margin-top:10px}
+.center-status{font-size:clamp(10px,1vw,13px);color:#e5e7c7;margin-top:8px;min-height:18px}
 .bottom{
- position:absolute;z-index:4;bottom:4%;left:3%;right:3%;
- display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:12px
+ position:absolute;z-index:4;bottom:3%;left:3%;right:3%;
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1vw,12px)
 }
 .action{
- min-height:48px;border:2px solid #b8321d;border-radius:15px;
- background:#080d0a;color:white;font-weight:bold;font-size:14px;
- box-shadow:0 3px 8px #0007
+ min-width:0;min-height:clamp(38px,5.5vh,50px);
+ border:2px solid #b8321d;border-radius:14px;background:#080d0a;
+ color:white;font-weight:bold;font-size:clamp(10px,1vw,14px);
+ box-shadow:0 3px 8px #0007;padding:5px
 }
 .action:active{background:#a62b17}
 .action:disabled{opacity:.35}
 .toast{
- position:absolute;z-index:5;bottom:15%;left:50%;transform:translateX(-50%);
+ position:absolute;z-index:5;bottom:13%;left:50%;transform:translateX(-50%);
  background:#171d16;border-left:7px solid #20d44d;border-radius:8px;
- padding:12px 20px;font-size:13px;white-space:nowrap;display:none
+ padding:10px 18px;font-size:clamp(10px,1vw,13px);
+ white-space:nowrap;display:none
 }
 .toast.show{display:block}
-.betbox{
- position:absolute;z-index:3;left:3%;top:54%;font-size:13px
-}
+.betbox{position:absolute;z-index:3;left:2.5%;top:55%;font-size:clamp(10px,.9vw,13px)}
 .betbox button{background:#14271a;color:white;border:1px solid #b98a37;border-radius:7px;padding:6px 10px}
 .betbox span{color:#ffe27d;font-weight:bold}
-@media(max-width:700px){
+
+/* iPhone XR — горизонтальный режим */
+@media(max-width:950px) and (orientation:landscape){
  .info{left:2%;top:3%;width:105px}
- .info h3{font-size:13px;margin-bottom:12px}
- .info p{font-size:10px;margin:8px 0}
+ .info h3{font-size:12px;margin-bottom:9px}
+ .info p{font-size:10px;margin:7px 0}
  .info b{font-size:12px}
- .help{font-size:11px;padding:9px 12px;margin-top:12px}
- .p1{left:26%;top:5%}.p2{right:23%;top:5%}
+ .help{font-size:10px;padding:8px 11px;margin-top:8px}
+ .p1{left:25%;top:3%}.p2{right:24%;top:3%}
  .p3{left:1%;top:43%}.p4{right:1%;top:43%}
- .player-name{font-size:10px}
- .card{width:43px;height:65px;font-size:14px;margin-left:-14px;padding:4px}
- .card .symbol{font-size:18px}
- .cards{min-height:65px}
- .center{width:48%;top:49%}
- .center .cards{min-height:90px}
- .center .card{width:57px;height:85px;font-size:19px;margin-left:-17px;padding:5px}
- .center .card .symbol{font-size:28px}
- .center-points{font-size:14px}
- .center-status{font-size:10px}
- .points{font-size:10px}
- .result{font-size:9px;padding:5px 12px}
- .bottom{left:2%;right:2%;bottom:3%;gap:5px;grid-template-columns:repeat(5,1fr)}
- .action{min-height:42px;font-size:10px;border-radius:10px;padding:4px}
- .betbox{top:58%;font-size:10px}
- .toast{bottom:14%;font-size:10px;padding:9px 12px}
+ .player{width:clamp(90px,19vw,160px)}
+ .player-name{font-size:10px;margin-bottom:3px}
+ .card{width:clamp(34px,5vw,45px);height:clamp(49px,12vh,66px);font-size:13px;padding:4px}
+ .card .symbol{font-size:17px}
+ .cards{min-height:55px}
+ .points{font-size:10px;margin-top:3px}
+ .result{font-size:9px;padding:4px 10px;margin-top:4px}
+ .dealer{top:19%;width:35%}
+ .dealer-title{font-size:10px}
+ .dealer .cards{min-height:55px}
+ .dealer .card{width:36px;height:53px;font-size:13px}
+ .dealer .card .symbol{font-size:16px}
+ .dealer-points{font-size:10px}
+ .center{top:61%;width:42%}
+ .center .cards{min-height:65px}
+ .center .card{width:clamp(45px,6.5vw,60px);height:clamp(65px,16vh,85px);font-size:17px;margin-left:-15px}
+ .center .card .symbol{font-size:25px}
+ .center-points{font-size:12px;margin-top:3px}
+ .center-status{font-size:10px;margin-top:3px}
+ .betbox{top:57%;font-size:10px}
+ .bottom{bottom:2%;left:2%;right:2%;gap:5px}
+ .action{min-height:37px;font-size:10px;border-radius:10px}
+ .toast{bottom:12%;font-size:10px;padding:8px 12px}
+}
+
+/* Небольшие ноутбуки */
+@media(min-width:951px) and (max-width:1450px){
+ .info{width:145px}
+ .player{width:220px}
+ .p3{left:3%}.p4{right:3%}
+ .center{width:38%}
+}
+
+/* Вертикальный экран */
+@media(max-width:600px) and (orientation:portrait){
+ .info{left:3%;top:2%;width:120px}
+ .p1{left:4%;top:20%}.p2{right:4%;top:20%}
+ .p3{left:4%;top:57%}.p4{right:4%;top:57%}
+ .player{width:42%}
+ .dealer{top:37%;width:55%}
+ .center{top:70%;width:55%}
+ .center .card{width:48px;height:70px}
+ .betbox{top:12%;left:auto;right:3%}
+ .bottom{grid-template-columns:repeat(2,minmax(0,1fr));bottom:2%}
+ .action:last-child{grid-column:span 2}
 }
 </style>
 </head>
@@ -157,6 +206,12 @@ body{margin:0;background:#063c20;color:white;font-family:Arial,sans-serif;overfl
  <div class="result" id="botResult4">ОЖИДАНИЕ</div>
 </div>
 
+<div class="dealer">
+ <div class="dealer-title">ДИЛЕР</div>
+ <div class="cards" id="dealerCards"></div>
+ <div class="dealer-points" id="dealerPoints">Очки: —</div>
+</div>
+
 <div class="center">
  <div class="cards" id="myCards"></div>
  <div class="center-points" id="myPoints">Ваши очки: 0</div>
@@ -176,8 +231,8 @@ body{margin:0;background:#063c20;color:white;font-family:Arial,sans-serif;overfl
 
 <script>
 let balance=Number(localStorage.getItem('blackjackMoney'))||50000;
-let bet=1000,deck=[],hand=[],dealer=[],playing=false,done=true;
-let splitHands=null,activeHand=0;
+let bet=1000,deck=[],hand=[],dealer=[],playing=false;
+let splitHands=null;
 
 const $=id=>document.getElementById(id);
 const suits=['♠','♥','♦','♣'];
@@ -214,6 +269,16 @@ function cardHTML(c){
  let red=c.s==='♥'||c.s==='♦';
  return `<div class="card ${red?'red':''}"><span>${cardName(c)}</span><span class="symbol">${c.s}</span></div>`;
 }
+function hiddenCard(){
+ return '<div class="card back">♠</div>';
+}
+function renderDealer(reveal=false){
+ $('dealerCards').innerHTML=dealer.map((c,i)=>{
+  if(i===1&&!reveal)return hiddenCard();
+  return cardHTML(c);
+ }).join('');
+ $('dealerPoints').textContent=reveal?'Очки: '+score(dealer):'Очки: '+score([dealer[0]]);
+}
 function render(){
  $('myCards').innerHTML=hand.map(cardHTML).join('');
  $('myPoints').textContent='Ваши очки: '+score(hand);
@@ -234,8 +299,8 @@ function start(){
  if(playing||balance<bet)return toast('Недостаточно средств');
  balance-=bet;update();makeDeck();
  hand=[draw(),draw()];dealer=[draw(),draw()];
- playing=true;done=false;splitHands=null;activeHand=0;
- render();controls(true);
+ playing=true;splitHands=null;
+ render();renderDealer(false);controls(true);
  $('status').textContent='Ваш ход';
  bots();
  if(score(hand)===21)stand();
@@ -246,8 +311,7 @@ function bots(){
   while(score(h)<15&&Math.random()>.35&&h.length<4)h.push(draw());
   $('bot'+i).innerHTML=h.map(cardHTML).join('');
   $('botScore'+i).textContent='Очки: '+score(h);
-  let r=score(h)>21?'ПОРАЖЕНИЕ':score(h)===21?'BLACKJACK':'ОЖИДАНИЕ';
-  $('botResult'+i).textContent=r;
+  $('botResult'+i).textContent=score(h)>21?'ПОРАЖЕНИЕ':score(h)===21?'BLACKJACK':'ОЖИДАНИЕ';
  }
 }
 function hit(){
@@ -259,6 +323,7 @@ function hit(){
 function stand(){
  if(!playing)return;
  while(score(dealer)<17)dealer.push(draw());
+ renderDealer(true);
  let p=score(hand),d=score(dealer);
  if(d>21)finish('У дилера перебор. Победа!',2);
  else if(p>d)finish('Победа!',2);
@@ -275,16 +340,14 @@ function doubleBet(){
 function split(){
  if(!playing||hand.length!==2||hand[0].v!==hand[1].v||balance<bet)return;
  balance-=bet;update();
- let second=[hand.pop(),draw()];
- hand.push(draw());
- splitHands=[hand,second];
- toast('Разделение: сыграйте первую руку');
+ toast('Разделение пока недоступно в этой версии');
 }
 function finish(message,result){
- playing=false;done=true;
+ playing=false;
  let payout=result===2?bet*2:result===1?bet:0;
  if(result===2&&score(hand)===21&&hand.length===2)payout=bet*2.5;
  balance+=payout;update();controls(false);
+ renderDealer(true);
  $('status').textContent=message;
  if(payout)toast('Вы получили '+money(payout)+' рублей');
  $('deal').disabled=false;
@@ -294,7 +357,6 @@ function help(){
  toast('Цель — набрать 21 очко. Перебор выше 21 означает проигрыш. Дилер останавливается на 17.');
 }
 update();
-bots();
 </script>
 </body>
 </html>
