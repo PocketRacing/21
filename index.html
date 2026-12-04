@@ -1,0 +1,511 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>BLACKJACK</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#07170e;color:white;
+ font-family:Arial,sans-serif;overflow:hidden;
+}
+#game{
+ width:100vw;height:100dvh;min-height:320px;
+ position:relative;overflow:hidden;
+ background:
+ radial-gradient(ellipse at center,#176638 0%,#104927 55%,#071b10 100%);
+}
+#game:before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:
+ radial-gradient(circle at 8% 10%,#ffffff0b 0 12%,transparent 13%),
+ radial-gradient(circle at 95% 85%,#00000035 0 20%,transparent 21%),
+ repeating-linear-gradient(45deg,transparent 0 40px,#ffffff04 41px 43px);
+}
+#game:after{
+ content:"";position:absolute;inset:12% 13%;
+ border:2px solid #ffffff13;border-radius:48%;
+ box-shadow:inset 0 0 50px #00000020;
+ pointer-events:none;
+}
+.top{
+ position:absolute;z-index:3;top:10px;left:2%;
+ display:flex;align-items:center;gap:12px;
+}
+.logo{font-size:clamp(17px,3vw,27px);font-weight:900;letter-spacing:2px}
+.logo span{color:#ff4327}
+.balance{
+ position:absolute;right:2%;top:10px;z-index:3;
+ background:#07120ddd;border:1px solid #ffffff25;
+ border-radius:12px;padding:8px 14px;font-weight:bold;
+ font-size:clamp(12px,2vw,17px)
+}
+#info{
+ position:absolute;left:2%;top:22%;z-index:3;
+ font-size:clamp(10px,1.5vw,14px);line-height:1.6;
+ width:17%;
+}
+#info b{color:#ff6b39}
+.help{
+ margin-top:10px;border:0;border-radius:12px;
+ padding:10px 15px;color:white;font-weight:bold;
+ background:linear-gradient(100deg,#e5220c,#ff711d);
+}
+.player{
+ position:absolute;z-index:2;width:27%;
+ text-align:center;
+}
+.p1{left:23%;top:9%}
+.p2{right:7%;top:9%}
+.p3{left:2%;top:43%}
+.p4{right:2%;top:43%}
+.pname{font-size:clamp(10px,1.8vw,16px);text-align:left;margin-bottom:5px}
+.cards{display:flex;justify-content:center;align-items:center;height:clamp(48px,17vh,112px)}
+.card{
+ width:clamp(28px,6.8vw,55px);
+ height:clamp(44px,15vh,94px);
+ background:#fff;color:#161616;border-radius:4px;
+ border:1px solid #ddd;position:relative;
+ margin-left:-7px;display:flex;flex-direction:column;
+ justify-content:space-between;padding:3px;
+ box-shadow:0 3px 8px #0005;font-weight:bold;
+ font-size:clamp(11px,2vw,18px);
+}
+.card:first-child{margin-left:0}
+.card.red{color:#d92727}
+.card.back{
+ background:repeating-linear-gradient(45deg,#fff 0 5px,#e9e9e9 6px 8px);
+ color:#e33a21;justify-content:center;align-items:center;
+ font-size:clamp(13px,3vw,25px);
+}
+.card .center{font-size:clamp(18px,4vw,32px);align-self:center}
+.score{font-size:clamp(10px,1.8vw,15px);margin-top:3px}
+.status{
+ display:inline-block;padding:6px 14px;border-radius:25px;
+ font-size:clamp(9px,1.5vw,14px);font-weight:900;
+ margin-top:4px;background:#333;
+}
+.win{background:#00d52d;color:#071b0b}
+.lose{background:#ed1717;color:white}
+.push{background:#b18b12;color:white}
+#center{
+ position:absolute;z-index:2;left:50%;top:37%;
+ transform:translateX(-50%);width:35%;text-align:center;
+}
+#center .cards{height:clamp(85px,25vh,150px)}
+#center .card{
+ width:clamp(39px,8vw,70px);
+ height:clamp(65px,22vh,132px);
+ margin-left:-9px;
+}
+#center .card .center{font-size:clamp(25px,5vw,45px)}
+#dealer{font-size:clamp(10px,1.6vw,14px);color:#e8d9ad}
+#message{
+ font-size:clamp(10px,1.7vw,15px);
+ color:#ffe4a0;min-height:18px;margin-top:3px;
+}
+#myStatus{
+ position:absolute;left:50%;top:65%;
+ transform:translateX(-50%);z-index:3;
+ font-size:clamp(10px,1.8vw,15px);font-weight:bold;
+}
+#myBet{
+ position:absolute;left:50%;top:70%;
+ transform:translateX(-50%);z-index:3;
+ color:#f6d46e;font-weight:bold;
+ font-size:clamp(11px,1.8vw,16px);
+}
+.controls{
+ position:absolute;z-index:5;bottom:3%;left:3%;right:3%;
+ display:grid;grid-template-columns:1fr 1fr 1.05fr 1fr 1fr;
+ gap:1.5%;
+}
+.action{
+ min-height:clamp(36px,8vh,55px);border-radius:13px;
+ border:2px solid #e64b20;background:#07130edc;
+ color:white;font-weight:bold;
+ font-size:clamp(10px,1.7vw,15px);
+}
+.action:active{background:#c33216}
+.action:disabled{opacity:.35}
+.action.primary{background:#ed3a12;border-color:#ff8b38}
+.action.helpbtn{border-color:#e4b42b}
+#hint{
+ position:absolute;z-index:4;bottom:13%;left:50%;
+ transform:translateX(-50%);width:min(65%,500px);
+ text-align:center;background:#07130eea;
+ border:1px solid #e2b33a;border-radius:12px;
+ padding:7px 12px;font-size:clamp(9px,1.5vw,13px);
+ color:#f4d98e;display:none;
+}
+#overlay{
+ position:absolute;inset:0;z-index:20;
+ background:#000c;display:flex;align-items:center;
+ justify-content:center;padding:15px;
+}
+.modal{
+ width:min(390px,95vw);background:#10291b;
+ border:1px solid #d5a53b;border-radius:18px;
+ padding:23px;text-align:center;
+ box-shadow:0 15px 50px #0009;
+}
+.modal h1{letter-spacing:3px}
+.modal h1 span{color:#ff4928}
+.modal input{
+ width:100%;padding:13px;border-radius:9px;
+ border:1px solid #78927d;background:#07170e;
+ color:white;font-size:16px;margin:12px 0;
+}
+.modal button{
+ width:100%;padding:13px;border:0;border-radius:9px;
+ background:linear-gradient(100deg,#e72b13,#ff7020);
+ color:white;font-weight:bold;font-size:16px;
+}
+.modal small{color:#aab8ad}
+#betPanel{display:none;margin-top:12px}
+#betPanel button{margin-top:8px}
+#toast{
+ position:absolute;top:16%;left:50%;transform:translateX(-50%);
+ z-index:12;background:#07140eea;padding:10px 17px;
+ border-radius:12px;display:none;text-align:center;
+}
+@media (orientation:portrait){
+ #game{width:100dvh;height:100vw;transform-origin:top left;transform:rotate(90deg) translateY(-100%);position:absolute;top:0;left:0}
+}
+@media(max-height:400px){
+ .top{top:4px}.balance{top:4px}
+ #info{top:20%}
+ .controls{bottom:2%}
+}
+</style>
+</head>
+<body>
+<div id="game">
+ <div class="top">
+  <div class="logo">BLACK<span>JACK</span></div>
+ </div>
+ <div class="balance">Баланс: <span id="balance">25 000</span> ₽</div>
+
+ <div id="info">
+  <b>ИНФОРМАЦИЯ</b><br>
+  Твоя ставка:<br><strong id="betInfo">1 000 ₽</strong><br>
+  Ставка стола:<br><strong id="tableInfo">1 000 ₽</strong><br>
+  <button class="help" onclick="showHelp()">ⓘ Помощь</button>
+  <br><br><span id="roundInfo">Раунд: 1</span>
+ </div>
+
+ <div class="player p1" id="bot0"></div>
+ <div class="player p2" id="bot1"></div>
+ <div class="player p3" id="bot2"></div>
+
+ <div id="center">
+  <div id="dealer">КРУПЬЕ · ДИЛЕР</div>
+  <div class="cards" id="dealerCards"></div>
+  <div id="dealerScore"></div>
+  <div id="message">Ожидание начала раунда</div>
+ </div>
+
+ <div class="player p4" id="bot3"></div>
+
+ <div id="myStatus">ТВОЙ ХОД</div>
+ <div id="myBet">Ставка: 1 000 ₽</div>
+
+ <div id="hint"></div>
+
+ <div class="controls">
+  <button class="action" id="double" onclick="doubleDown()">Удвоить</button>
+  <button class="action" id="stand" onclick="stand()">Хватит</button>
+  <button class="action helpbtn" id="new" onclick="newRound()">Новая игра</button>
+  <button class="action primary" id="hit" onclick="hit()">Взять</button>
+  <button class="action" id="split" onclick="split()">Разбить</button>
+ </div>
+
+ <div id="toast"></div>
+
+ <div id="overlay">
+  <div class="modal">
+   <h1>BLACK<span>JACK</span></h1>
+   <p>Добро пожаловать за игровой стол</p>
+   <input id="playerName" maxlength="16" placeholder="Введи своё имя">
+   <button onclick="startGame()">ВОЙТИ ЗА СТОЛ</button>
+   <p><small>Минимальная ставка — 1 000 ₽</small></p>
+  </div>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>Math.floor(n).toLocaleString("ru-RU");
+const suits=["♠","♥","♦","♣"];
+const ranks=["2","3","4","5","6","7","8","9","10","J","Q","K","A"];
+const botNames=["Иван Петров","Алексей Смирнов","Дмитрий Кузнецов",
+"Сергей Волков","Максим Соколов","Андрей Морозов","Никита Орлов",
+"Артём Васильев","Егор Павлов","Михаил Фёдоров"];
+let playerName="Игрок";
+let balance=25000,bet=1000,round=1;
+let deck=[],players=[],dealer=[],active=false,finished=false;
+let currentHand=0,splitHands=null,insurance=false;
+let wins=0,losses=0,pushes=0,decisions=0,correct=0;
+let bonusTime=0,lastBonus=Number(localStorage.bjBonus||0);
+let dealerHidden=true;
+
+function save(){
+ localStorage.bjBalance=balance;
+ localStorage.bjName=playerName;
+ localStorage.bjWins=wins;
+ localStorage.bjLosses=losses;
+ localStorage.bjPushes=pushes;
+ localStorage.bjDecisions=decisions;
+ localStorage.bjCorrect=correct;
+}
+function load(){
+ balance=Number(localStorage.bjBalance||25000);
+ playerName=localStorage.bjName||"Игрок";
+ wins=Number(localStorage.bjWins||0);
+ losses=Number(localStorage.bjLosses||0);
+ pushes=Number(localStorage.bjPushes||0);
+ decisions=Number(localStorage.bjDecisions||0);
+ correct=Number(localStorage.bjCorrect||0);
+}
+function startGame(){
+ const name=$("playerName").value.trim();
+ if(!name){$("playerName").focus();return}
+ playerName=name;
+ localStorage.bjName=name;
+ $("overlay").style.display="none";
+ load();
+ renderBalance();
+ newRound();
+}
+function makeDeck(){
+ deck=[];
+ for(let s of suits)for(let r of ranks)deck.push({r,s});
+ for(let i=deck.length-1;i>0;i--){
+  let j=Math.floor(Math.random()*(i+1));
+  [deck[i],deck[j]]=[deck[j],deck[i]];
+ }
+}
+function draw(){if(!deck.length)makeDeck();return deck.pop()}
+function value(c){return c.r==="A"?11:["K","Q","J"].includes(c.r)?10:Number(c.r)}
+function total(cards){
+ let n=cards.reduce((a,c)=>a+value(c),0);
+ let aces=cards.filter(c=>c.r==="A").length;
+ while(n>21&&aces-->0)n-=10;
+ return n;
+}
+function soft(cards){
+ return cards.some(c=>c.r==="A")&&
+ cards.reduce((a,c)=>a+value(c),0)<=21;
+}
+function cardHTML(c,hidden=false){
+ if(hidden)return '<div class="card back">♠</div>';
+ let red=["♥","♦"].includes(c.s);
+ return `<div class="card ${red?"red":""}">
+ <span>${c.r}${c.s}</span><span class="center">${c.s}</span>
+ <span style="align-self:flex-end">${c.r}${c.s}</span>
+ </div>`;
+}
+function cardsHTML(cards,hide=false){
+ return cards.map((c,i)=>cardHTML(c,hide&&i===1)).join("");
+}
+function botHTML(i){
+ let p=players[i];
+ if(!p)return "";
+ return `<div class="pname">${p.name}</div>
+ <div class="cards">${cardsHTML(p.cards)}</div>
+ <div class="score">Очки: ${p.done?"":total(p.cards)}</div>
+ <div class="status ${p.status||""}">${p.label||"ИГРАЕТ"}</div>`;
+}
+function render(){
+ for(let i=0;i<3;i++)$("bot"+i).innerHTML=botHTML(i);
+ $("dealerCards").innerHTML=cardsHTML(dealer,dealerHidden);
+ $("dealerScore").textContent=dealerHidden?"":("Очки: "+total(dealer));
+ $("myStatus").textContent=finished?"РАУНД ЗАВЕРШЁН":
+ active?"ТВОЙ ХОД":"ОЖИДАНИЕ";
+ $("myBet").textContent="Ставка: "+money(bet)+" ₽";
+ $("betInfo").textContent=money(bet)+" ₽";
+ $("tableInfo").textContent=money(bet)+" ₽";
+ $("roundInfo").textContent="Раунд: "+round;
+ renderBalance();
+ updateButtons();
+}
+function renderBalance(){
+ $("balance").textContent=money(balance);
+}
+function updateButtons(){
+ $("hit").disabled=!active||finished;
+ $("stand").disabled=!active||finished;
+ $("double").disabled=!active||finished||balance<bet;
+ $("split").disabled=!active||finished||
+  (splitHands!==null)||players[3].cards[0].r!==players[3].cards[1].r||
+  balance<bet;
+ $("new").textContent=finished?"Следующий раунд":"Новая игра";
+}
+function newRound(){
+ if(active)return;
+ if(balance<1000){showToast("Недостаточно денег. Получи ежедневный бонус.");return}
+ round++;
+ bet=Math.max(1000,Math.min(bet,balance));
+ makeDeck();
+ dealer=[draw(),draw()];
+ players=[
+  {name:botNames[Math.floor(Math.random()*botNames.length)],cards:[draw(),draw()],done:false},
+  {name:botNames[Math.floor(Math.random()*botNames.length)],cards:[draw(),draw()],done:false},
+  {name:botNames[Math.floor(Math.random()*botNames.length)],cards:[draw(),draw()],done:false},
+  {name:playerName,cards:[draw(),draw()],done:false}
+ ];
+ // Ставки ботов виртуальные, твоя ставка списывается с баланса.
+ balance-=bet;
+ splitHands=null;currentHand=0;
+ finished=false;active=true;dealerHidden=true;
+ insurance=false;
+ players[3].label="ТВОЙ ХОД";
+ $("message").textContent="Принимай решение";
+ $("hint").style.display="none";
+ render();
+ botTurn(0);
+}
+function botTurn(i){
+ if(i>=3)return;
+ let p=players[i];
+ let t=total(p.cards);
+ if(t<17&&Math.random()<0.72){
+  p.cards.push(draw());
+  setTimeout(()=>{render();botTurn(i)},550);
+ }else{
+  p.done=true;p.label=t>21?"ПЕРЕБОР":"ОСТАНОВИЛСЯ";
+  p.status=t>21?"lose":"";
+  setTimeout(()=>{render();botTurn(i+1)},500);
+ }
+}
+function hit(){
+ if(!active)return;
+ let p=players[3];
+ p.cards.push(draw());
+ decisions++;
+ let t=total(p.cards);
+ assess("hit",t);
+ if(t>21){
+  p.done=true;p.label="ПЕРЕБОР";p.status="lose";
+  active=false;
+  setTimeout(finishRound,500);
+ }else render();
+}
+function stand(){
+ if(!active)return;
+ decisions++;
+ assess("stand",total(players[3].cards));
+ players[3].done=true;
+ players[3].label="ОСТАНОВИЛСЯ";
+ active=false;
+ finishRound();
+}
+function doubleDown(){
+ if(!active||balance<bet)return;
+ decisions++;
+ assess("double",total(players[3].cards));
+ balance-=bet;bet*=2;
+ players[3].cards.push(draw());
+ players[3].done=true;
+ players[3].label="УДВОЕНИЕ";
+ active=false;
+ if(total(players[3].cards)>21)players[3].status="lose";
+ finishRound();
+}
+function split(){
+ if(!active||splitHands)return;
+ let p=players[3];
+ if(p.cards[0].r!==p.cards[1].r||balance<bet)return;
+ balance-=bet;
+ splitHands=[ [p.cards[0],draw()], [p.cards[1],draw()] ];
+ // Две руки показываются последовательно в центре.
+ p.cards=splitHands[0];
+ showToast("Первая рука. Сыграй её до конца.");
+ render();
+}
+function showHelp(){
+ let p=players[3],t=total(p.cards),d=value(dealer[0]);
+ let advice=strategy(p.cards,d);
+ $("hint").style.display="block";
+ $("hint").textContent="Подсказка: "+advice;
+}
+function strategy(cards,dealerCard){
+ let t=total(cards),d=dealerCard;
+ if(cards.length===2&&cards[0].r===cards[1].r){
+  if(cards[0].r==="A"||cards[0].r==="8")return "Пару обычно выгодно разделить.";
+  if(cards[0].r==="10"||cards[0].r==="K"||cards[0].r==="Q")return "Не разделяй десятки: у тебя сильная рука.";
+ }
+ if(t>=17)return "Обычно стоит остановиться.";
+ if(t<=8)return "У тебя мало очков — обычно стоит взять карту.";
+ if(t===11)return "Удвоение часто выгодно против слабой карты дилера.";
+ if(t===10&&d<=9)return "Рассмотри удвоение.";
+ if(t>=13&&d>=2&&d<=6)return "Дилер показывает слабую карту. Часто лучше остановиться.";
+ if(t>=12&&d>=7)return "Дилер показывает сильную карту. Подумай о дополнительной карте.";
+ return "Сравни свои очки с открытой картой дилера.";
+}
+function assess(action,t){
+ let d=value(dealer[0]);
+ let advice=strategy(players[3].cards,dealer[0]);
+ let likelyGood=
+ action==="hit"?(t<12||(t<17&&d>=7)):
+ action==="stand"?(t>=17||(t>=12&&t<=16&&d<=6)):
+ action==="double"?(t===10||t===11):
+ action==="split";
+ if(likelyGood)correct++;
+}
+function finishRound(){
+ if(finished)return;
+ dealerHidden=false;
+ // дилер добирает до 17
+ while(total(dealer)<17)dealer.push(draw());
+ let dt=total(dealer);
+ for(let i=0;i<3;i++){
+  let p=players[i],t=total(p.cards);
+  p.done=true;
+  if(t>21){p.label="ПЕРЕБОР";p.status="lose"}
+  else if(dt>21||t>dt){p.label="ПОБЕДА";p.status="win"}
+  else if(t===dt){p.label="НИЧЬЯ";p.status="push"}
+  else {p.label="ПОРАЖЕНИЕ";p.status="lose"}
+ }
+ let p=players[3],t=total(p.cards);
+ let result="";
+ if(t>21){
+  losses++;p.label="ПОРАЖЕНИЕ";p.status="lose";
+  result="Перебор! Ты проиграл ставку.";
+ }else if(dt>21||t>dt){
+  wins++;
+  let blackjack=p.cards.length===2&&t===21;
+  let payout=blackjack?bet*2.5:bet*2;
+  balance+=Math.floor(payout);
+  p.label="ПОБЕДА";p.status="win";
+  result=blackjack?"BLACKJACK! Выплата 3:2":"Ты победил! Выплата 1:1";
+ }else if(t===dt){
+  pushes++;balance+=bet;
+  p.label="НИЧЬЯ";p.status="push";
+  result="Ничья. Ставка возвращена.";
+ }else{
+  losses++;p.label="ПОРАЖЕНИЕ";p.status="lose";
+  result="Дилер победил. Ставка проиграна.";
+ }
+ finished=true;active=false;
+ $("message").textContent=result;
+ $("hint").style.display="block";
+ $("hint").textContent="Итог: "+result+" Дилер: "+dt+". Твои очки: "+t+".";
+ save();render();
+ if(balance<1000)showToast("Баланс закончился. Ежедневный бонус доступен через меню.");
+}
+function showToast(msg){
+ $("toast").textContent=msg;
+ $("toast").style.display="block";
+ setTimeout(()=>$("toast").style.display="none",2800);
+}
+$("new").addEventListener("click",()=>{
+ if(finished)newRound();
+});
+load();
+$("playerName").value=playerName;
+</script>
+</body>
+</html>
